@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colección de Anime por Hamilton</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #141414;
+            --bg-card: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --accent: #6366f1;
+            --accent-hover: #818cf8;
+            --border: #2a2a2a;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            padding: 60px 0 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, var(--accent) 0%, transparent 70%);
+            opacity: 0.1;
+            filter: blur(100px);
+            pointer-events: none;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+            position: relative;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.125rem;
+            font-weight: 400;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 40px;
+            position: sticky;
+            top: 0;
+            background: var(--bg-primary);
+            padding: 20px 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab-button {
+            padding: 12px 32px;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab-button:hover {
+            color: var(--text-primary);
+            border-color: var(--accent);
+        }
+
+        .tab-button.active {
+            color: var(--text-primary);
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .tab-button.active::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: translateX(-100%);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            to { transform: translateX(100%); }
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Category Sections */
+        .category-section {
+            margin-bottom: 48px;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .category-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-card);
+            border-radius: 8px;
+            font-size: 1.25rem;
+        }
+
+        .category-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        /* Anime Grid */
+        .anime-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 16px;
+        }
+
+        /* Anime Cards */
+        .anime-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .anime-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.15);
+        }
+
+        .anime-card.expanded {
+            grid-column: span 2;
+        }
+
+        .anime-card-header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .anime-info {
+            flex: 1;
+        }
+
+        .anime-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .anime-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .priority-indicator {
+            width: 4px;
+            height: 40px;
+            border-radius: 2px;
+            margin-right: 12px;
+        }
+
+        .priority-high { background: var(--danger); }
+        .priority-medium { background: var(--warning); }
+        .priority-low { background: var(--success); }
+
+        .expand-icon {
+            color: var(--text-secondary);
+            transition: transform 0.2s ease;
+        }
+
+        .anime-card.expanded .expand-icon {
+            transform: rotate(180deg);
+        }
+
+        .anime-description {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            border-top: 1px solid var(--border);
+        }
+
+        .anime-card.expanded .anime-description {
+            max-height: 300px;
+        }
+
+        .description-content {
+            padding: 20px;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .tag {
+            padding: 4px 12px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Stats Section */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin: 40px 0;
+            padding: 24px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .anime-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .anime-card.expanded {
+                grid-column: span 1;
+            }
+
+            .nav-tabs {
+                gap: 4px;
+            }
+
+            .tab-button {
+                padding: 10px 20px;
+                font-size: 0.8rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+        }
+
+        /* Smooth Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Colección de Anime por Hamilton</h1>
+            <p class="subtitle">Selección curada de historias animadas excepcionales</p>
+        </header>
+
+        <nav class="nav-tabs">
+            <button class="tab-button active" onclick="switchTab('watched')">
+                <span>📚 Colección Vista</span>
+            </button>
+            <button class="tab-button" onclick="switchTab('watchlist')">
+                <span>📋 Por Ver</span>
+            </button>
+            <button class="tab-button" onclick="switchTab('stats')">
+                <span>📊 Estadísticas</span>
+            </button>
+        </nav>
+
+        <!-- SECCIÓN VISTA -->
+        <div id="watched" class="content-section active">
+            <!-- Favoritos -->
+            <div class="category-section">
+                <div class="category-header">
+                    <div class="category-icon">⭐</div>
+                    <h2 class="category-title">Favoritos</h2>
+                </div>
+                <div class="anime-grid">
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="anime-info">
+                                <h3 class="anime-title">Made in Abyss</h3>
+                                <div class="anime-meta">
+                                    <span>2017</span>
+                                    <span>•</span>
+                                    <span>Adventure</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Una joven exploradora desciende a un abismo misterioso lleno de criaturas y reliquias antiguas. Hermosa animación que contrasta con una historia oscura y emotiva.
+                                <div class="tags">
+                                    <span class="tag">Adventure</span>
+                                    <span class="tag">Mystery</span>
+                                    <span class="tag">Dark Fantasy</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="anime-info">
+                                <h3 class="anime-title">Re:Zero</h3>
+                                <div class="anime-meta">
+                                    <span>2016</span>
+                                    <span>•</span>
+                                    <span>Psychological</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Un chico atrapado en otro mundo con la habilidad de regresar de la muerte. Thriller psicológico que deconstruye el género isekai con giros brutales.
+                                <div class="tags">
+                                    <span class="tag">Isekai</span>
+                                    <span class="tag">Time Loop</span>
+                                    <span class="tag">Psychological</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="anime-info">
+                                <h3 class="anime-title">Dr. Stone</h3>
+                                <div class="anime-meta">
+                                    <span>2019</span>
+                                    <span>•</span>
+                                    <span>Sci-Fi</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Tras despertar en un mundo petrificado, un genio científico reconstruye la civilización desde cero. Educativo, entretenido y lleno de momentos épicos.
+                                <div class="tags">
+                                    <span class="tag">Science</span>
+                                    <span class="tag">Post-Apocalyptic</span>
+                                    <span class="tag">Educational</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="anime-info">
+                                <h3 class="anime-title">Tanya the Evil</h3>
+                                <div class="anime-meta">
+                                    <span>2017</span>
+                                    <span>•</span>
+                                    <span>Military</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Una niña soldado con mente adulta lucha en una guerra mágica alternativa. Estrategia militar mezclada con humor negro.
+                                <div class="tags">
+                                    <span class="tag">Military</span>
+                                                                        <span class="tag">Isekai</span>
+                                    <span class="tag">Dark Comedy</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="anime-info">
+                                <h3 class="anime-title">The Rising of the Shield Hero</h3>
+                                <div class="anime-meta">
+                                    <span>2019</span>
+                                    <span>•</span>
+                                    <span>Fantasy</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Un héroe marginado debe sobrevivir en un mundo que lo traicionó. Historia de superación y redención.
+                                <div class="tags">
+                                    <span class="tag">Isekai</span>
+                                    <span class="tag">Fantasy</span>
+                                    <span class="tag">Drama</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Colección General -->
+            <div class="category-section">
+                <div class="category-header">
+                    <div class="category-icon">📺</div>
+                    <h2 class="category-title">Colección General</h2>
+                </div>
+                <div class="anime-grid">
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="anime-info">
+                                <h3 class="anime-title">Attack on Titan</h3>
+                                <div class="anime-meta">
+                                    <span>2013</span>
+                                    <span>•</span>
+                                    <span>Action</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                La humanidad lucha por sobrevivir contra titanes devoradores. Misterio épico con giros argumentales impactantes.
+                                <div class="tags">
+                                    <span class="tag">Action</span>
+                                    <span class="tag">Mystery</span>
+                                    <span class="tag">Military</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="anime-info">
+                                <h3 class="anime-title">Parasyte</h3>
+                                <div class="anime-meta">
+                                    <span>2014</span>
+                                    <span>•</span>
+                                    <span>Horror</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Parásitos alienígenas invaden la Tierra; uno falla y debe coexistir con su huésped. Body horror psicológico profundo.
+                                <div class="tags">
+                                    <span class="tag">Horror</span>
+                                    <span class="tag">Psychological</span>
+                                    <span class="tag">Sci-Fi</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="anime-info">
+                                <h3 class="anime-title">Chainsaw Man</h3>
+                                <div class="anime-meta">
+                                    <span>2022</span>
+                                    <span>•</span>
+                                    <span>Action</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Un joven cazador de demonios con motosierras por brazos. Acción visceral con humor absurdo.
+                                <div class="tags">
+                                    <span class="tag">Action</span>
+                                    <span class="tag">Dark Comedy</span>
+                                    <span class="tag">Supernatural</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="anime-info">
+                                <h3 class="anime-title">Jujutsu Kaisen</h3>
+                                <div class="anime-meta">
+                                    <span>2020</span>
+                                    <span>•</span>
+                                    <span>Shounen</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Estudiantes exorcistas combaten maldiciones nacidas del miedo humano. Shonen moderno con peleas espectaculares.
+                                <div class="tags">
+                                    <span class="tag">Shounen</span>
+                                    <span class="tag">Supernatural</span>
+                                    <span class="tag">Action</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resto de animes watched -->
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="anime-info">
+                                <h3 class="anime-title">Golden Kamuy</h3>
+                                <div class="anime-meta">
+                                    <span>2018</span>
+                                    <span>•</span>
+                                    <span>Historical</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Búsqueda de tesoro Ainu en el Japón post-guerra. Mezcla única de historia, acción y comedia bizarra.
+                                <div class="tags">
+                                    <span class="tag">Historical</span>
+                                    <span class="tag">Adventure</span>
+                                    <span class="tag">Comedy</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="anime-info">
+                                <h3 class="anime-title">Bungo Stray Dogs</h3>
+                                <div class="anime-meta">
+                                    <span>2016</span>
+                                    <span>•</span>
+                                    <span>Supernatural</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Detectives con poderes sobrenaturales basados en autores literarios. Acción con personajes carismáticos.
+                                <div class="tags">
+                                    <span class="tag">Supernatural</span>
+                                    <span class="tag">Mystery</span>
+                                    <span class="tag">Action</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="anime-info">
+                                <h3 class="anime-title">The Promised Neverland</h3>
+                                <div class="anime-meta">
+                                    <span>2019</span>
+                                    <span>•</span>
+                                    <span>Thriller</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Niños huérfanos descubren la oscura verdad de su orfanato. Thriller de escape inteligente.
+                                <div class="tags">
+                                    <span class="tag">Thriller</span>
+                                    <span class="tag">Mystery</span>
+                                    <span class="tag">Psychological</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="anime-info">
+                                <h3 class="anime-title">My Home Hero</h3>
+                                <div class="anime-meta">
+                                    <span>2023</span>
+                                    <span>•</span>
+                                    <span>Thriller</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Un padre común debe proteger a su familia del crimen organizado. Thriller adulto realista y tenso.
+                                <div class="tags">
+                                    <span class="tag">Thriller</span>
+                                    <span class="tag">Crime</span>
+                                    <span class="tag">Drama</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="anime-info">
+                                <h3 class="anime-title">Ranking of Kings</h3>
+                                <div class="anime-meta">
+                                    <span>2021</span>
+                                    <span>•</span>
+                                    <span>Fantasy</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Un príncipe sordomudo lucha por demostrar su valía. Cuento emotivo con animación engañosamente simple.
+                                <div class="tags">
+                                    <span class="tag">Fantasy</span>
+                                    <span class="tag">Adventure</span>
+                                    <span class="tag">Drama</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="anime-info">
+                                <h3 class="anime-title">Heavenly Delusion</h3>
+                                <div class="anime-meta">
+                                    <span>2023</span>
+                                    <span>•</span>
+                                    <span>Mystery</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Misterio post-apocalíptico con dos líneas temporales entrelazadas. Intrigante y atmosférico.
+                                <div class="tags">
+                                    <span class="tag">Mystery</span>
+                                    <span class="tag">Sci-Fi</span>
+                                    <span class="tag">Post-Apocalyptic</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="anime-info">
+                                <h3 class="anime-title">Hell's Paradise</h3>
+                                <div class="anime-meta">
+                                    <span>2023</span>
+                                    <span>•</span>
+                                    <span>Action</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Un ninja busca el elixir de la inmortalidad en una isla mortal. Acción sobrenatural con filosofía oriental.
+                                <div class="tags">
+                                    <span class="tag">Action</span>
+                                    <span class="tag">Supernatural</span>
+                                    <span class="tag">Historical</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN POR VER -->
+        <div id="watchlist" class="content-section">
+            <!-- Alta Prioridad -->
+            <div class="category-section">
+                <div class="category-header">
+                    <div class="category-icon">🔥</div>
+                    <h2 class="category-title">Alta Prioridad</h2>
+                </div>
+                <div class="anime-grid">
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="priority-indicator priority-high"></div>
+                            <div class="anime-info">
+                                <h3 class="anime-title">Moriarty the Patriot</h3>
+                                <div class="anime-meta">
+                                    <span>2020</span>
+                                    <span>•</span>
+                                    <span>Mystery</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                La historia de Sherlock Holmes contada desde la perspectiva de su némesis. Un Moriarty carismático que busca reformar la sociedad victoriana corrupta.
+                                <div class="tags">
+                                    <span class="tag">Mystery</span>
+                                    <span class="tag">Historical</span>
+                                    <span class="tag">Crime</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="priority-indicator priority-high"></div>
+                            <div class="anime-info">
+                                <h3 class="anime-title">Vivy: Fluorite Eye's Song</h3>
+                                <div class="anime-meta">
+                                    <span>2021</span>
+                                    <span>•</span>
+                                    <span>Sci-Fi</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Una IA cantante debe viajar en el tiempo para prevenir la guerra entre humanos y máquinas. Del escritor de Re:Zero.
+                                <div class="tags">
+                                    <span class="tag">Sci-Fi</span>
+                                    <span class="tag">Drama</span>
+                                    <span class="tag">Time Travel</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="priority-indicator priority-high"></div>
+                            <div class="anime-info">
+                                <h3 class="anime-title">Monster</h3>
+                                <div class="anime-meta">
+                                    <span>2004</span>
+                                    <span>•</span>
+                                    <span>Thriller</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Un neurocirujano debe detener a un paciente que salvó y resultó ser un asesino serial. Thriller psicológico magistral.
+                                <div class="tags">
+                                    <span class="tag">Thriller</span>
+                                    <span class="tag">Psychological</span>
+                                    <span class="tag">Mystery</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="priority-indicator priority-high"></div>
+                            <div class="anime-info">
+                                <h3 class="anime-title">Odd Taxi</h3>
+                                <div class="anime-meta">
+                                    <span>2021</span>
+                                    <span>•</span>
+                                    <span>Mystery</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Un taxista walrus se ve envuelto en un caso de desaparición. Misterio psicológico con narrativa entrelazada brillante.
+                                <div class="tags">
+                                    <span class="tag">Mystery</span>
+                                    <span class="tag">Thriller</span>
+                                    <span class="tag">Psychological</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prioridad Media -->
+            <div class="category-section">
+                <div class="category-header">
+                    <div class="category-icon">⭐</div>
+                    <h2 class="category-title">Prioridad Media</h2>
+                </div>
+                <div class="anime-grid">
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="priority-indicator priority-medium"></div>
+                            <div class="anime-info">
+                                <h3 class="anime-title">Vinland Saga</h3>
+                                <div class="anime-meta">
+                                    <span>2019</span>
+                                    <span>•</span>
+                                    <span>Historical</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Épica vikinga sobre venganza y redención. Un joven guerrero busca vengar a su padre mientras cuestiona el ciclo de violencia.
+                                <div class="tags">
+                                    <span class="tag">Historical</span>
+                                    <span class="tag">Drama</span>
+                                    <span class="tag">Action</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="priority-indicator priority-medium"></div>
+                            <div class="anime-info">
+                                <h3 class="anime-title">Dorohedoro</h3>
+                                <div class="anime-meta">
+                                    <span>2020</span>
+                                    <span>•</span>
+                                    <span>Dark Fantasy</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                En un mundo dividido entre humanos y hechiceros, un hombre con cabeza de caimán busca su identidad perdida. Bizarro y único.
+                                <div class="tags">
+                                    <span class="tag">Dark Fantasy</span>
+                                    <span class="tag">Mystery</span>
+                                    <span class="tag">Action</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="priority-indicator priority-medium"></div>
+                            <div class="anime-info">
+                                <h3 class="anime-title">Erased</h3>
+                                <div class="anime-meta">
+                                    <span>2016</span>
+                                    <span>•</span>
+                                    <span>Thriller</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Un hombre con la habilidad de retroceder en el tiempo debe prevenir una serie de asesinatos infantiles. Emotivo y tenso.
+                                <div class="tags">
+                                    <span class="tag">Thriller</span>
+                                    <span class="tag">Time Travel</span>
+                                    <span class="tag">Mystery</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="priority-indicator priority-medium"></div>
+                            <div class="anime-info">
+                                <h3 class="anime-title">Land of the Lustrous</h3>
+                                <div class="anime-meta">
+                                    <span>2017</span>
+                                    <span>•</span>
+                                    <span>Fantasy</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Gemas humanoides luchan contra seres lunares que las cazan. Animación CGI única y filosofía existencial profunda.
+                                <div class="tags">
+                                    <span class="tag">Fantasy</span>
+                                    <span class="tag">Mystery</span>
+                                    <span class="tag">CGI</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="priority-indicator priority-medium"></div>
+                            <div class="anime-info">
+                                <h3 class="anime-title">ID:Invaded</h3>
+                                <div class="anime-meta">
+                                    <span>2020</span>
+                                    <span>•</span>
+                                    <span>Sci-Fi</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Detectives entran en las mentes de asesinos seriales para resolver crímenes. Concepto original con giros mentales.
+                                <div class="tags">
+                                    <span class="tag">Sci-Fi</span>
+                                    <span class="tag">Mystery</span>
+                                    <span class="tag">Psychological</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="priority-indicator priority-medium"></div>
+                            <div class="anime-info">
+                                <h3 class="anime-title">Mushoku Tensei</h3>
+                                <div class="anime-meta">
+                                    <span>2021</span>
+                                    <span>•</span>
+                                    <span>Isekai</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Un NEET reencarna en un mundo de fantasía con sus memorias intactas. Isekai bien ejecutado con desarrollo de personaje real.
+                                <div class="tags">
+                                    <span class="tag">Isekai</span>
+                                    <span class="tag">Fantasy</span>
+                                    <span class="tag">Drama</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Prioridad Baja -->
+            <div class="category-section">
+                <div class="category-header">
+                    <div class="category-icon">📌</div>
+                    <h2 class="category-title">Prioridad Baja</h2>
+                </div>
+                <div class="anime-grid">
+                    <div class="anime-card" onclick="toggleCard(this)">
+                        <div class="anime-card-header">
+                            <div class="priority-indicator priority-low"></div>
+                            <div class="anime-info">
+                                <h3 class="anime-title">To Your Eternity</h3>
+                                <div class="anime-meta">
+                                    <span>2021</span>
+                                    <span>•</span>
+                                    <span>Drama</span>
+                                </div>
+                            </div>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="anime-description">
+                            <div class="description-content">
+                                Un ser inmortal experimenta la vida a través de diferentes formas mientras aprende sobre la humanidad. Del creador de A Silent Voice.
+                                <div class="tags">
+                                    <span class="tag">Drama</span>
+                                    <span class="tag">Fantasy</span>
+                                    <span class="tag">Emotional</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN ESTADÍSTICAS -->
+        <div id="stats" class="content-section">
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value">16</div>
+                    <div class="stat-label">Anime Vistos</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">11</div>
+                    <div class="stat-label">Por Ver</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">5</div>
+                    <div class="stat-label">Favoritos</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">2024</div>
+                    <div class="stat-label">Última Actualización</div>
+                </div>
+            </div>
+
+            <div class="category-section">
+                <div class="category-header">
+                    <div class="category-icon">📊</div>
+                    <h2 class="category-title">Distribución de Géneros</h2>
+                </div>
+                <!-- Aquí podrías agregar gráficos en el futuro -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Cambio de pestañas
+        function switchTab(tabName) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => section.classList.remove('active'));
+            
+            // Remove active from all buttons
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(button => button.classList.remove('active'));
+            
+            // Show selected section
+            document.getElementById(tabName).classList.add('active');
+            
+                        // Activate clicked button
+            event.target.closest('.tab-button').classList.add('active');
+        }
+
+        // Toggle card expansion
+        function toggleCard(card) {
+            card.classList.toggle('expanded');
+        }
+
+        // Add hover effect on cards
+        document.querySelectorAll('.anime-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-4px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                if (!this.classList.contains('expanded')) {
+                    this.style.transform = 'translateY(0)';
+                }
+            });
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '1') switchTab('watched');
+            if (e.key === '2') switchTab('watchlist');
+            if (e.key === '3') switchTab('stats');
+        });
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', () => {
+            // Smooth entrance animation
+            const cards = document.querySelectorAll('.anime-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 50);
+            });
+        });
+
+        // Cambiar tema (para futuro modo claro/oscuro)
+        function toggleTheme() {
+            document.documentElement.classList.toggle('light-theme');
+            localStorage.setItem('theme', 
+                document.documentElement.classList.contains('light-theme') ? 'light' : 'dark'
+            );
+        }
+    </script>
+
+    <style>
+        /* Additional styles for future features */
+        .search-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 20px;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            width: 300px;
+            transition: all 0.2s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        /* Light theme variables (for future implementation) */
+        .light-theme {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f9fafb;
+            --bg-card: #ffffff;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --border: #e5e7eb;
+        }
+
+        /* Loading animation */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading {
+            animation: pulse 2s infinite;
+        }
+
+        /* Print styles */
+        @media print {
+            .nav-tabs, .expand-icon {
+                display: none;
+            }
+            
+            .anime-card {
+                break-inside: avoid;
+            }
+            
+            .anime-description {
+                max-height: none !important;
+            }
+        }
+
+        /* Accessibility improvements */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Focus styles for keyboard navigation */
+        .tab-button:focus,
+        .anime-card:focus {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        /* Toast notification styles (for future features) */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--accent);
+            padding: 16px 24px;
+            border-radius: 8px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Mobile menu (for future mobile navigation) */
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            padding: 16px;
+            z-index: 1000;
+        }
+
+        @media (max-width: 768px) {
+            .nav-tabs {
+                position: relative;
+                border-bottom: none;
+            }
+        }
+
+        /* Export button styles */
+        .export-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .export-button:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+    </style>
+</body>
+</html>
